@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Le Fils du Pôvre — Épicerie Fine · Cabourg</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --noir:  #0d0b08;
+  --noir2: #141109;
+  --noir3: #1c1710;
+  --noir4: #262015;
+  --noir5: #332b1e;
+  --or:    #c49030;
+  --or2:   #ddb050;
+  --or3:   #7a5c18;
+  --creme: #f2e8d5;
+  --creme2:#ddd0b6;
+  --creme3:#a8957a;
+  --creme4:#6a5840;
+}
+html{scroll-behavior:smooth}
+
+body{
+  font-family:'Crimson Text',serif;
+  background:#0d0b08;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(196,144,48,.07) 0%, transparent 60%),
+    radial-gradient(rgba(255,220,120,.03) 1px, transparent 1px);
+  background-size:100% 100%, 28px 28px;
+  color:var(--creme);
+  font-size:17px;
+  line-height:1.75;
+}
+
+/* ── ORNEMENTS ──────────────────────────────────────── */
+.divider{
+  display:flex;align-items:center;gap:1rem;
+  color:var(--or3);font-size:.68rem;letter-spacing:.4em;
+  text-transform:uppercase;margin:2rem 0;
+  font-family:'Lato',sans-serif;
+}
+.divider::before,.divider::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(to var(--dir,right),transparent,var(--or3) 60%,transparent)
+}
+.divider::before{--dir:right}
+.divider::after{--dir:left}
+
+.ligne-or{width:48px;height:1px;background:var(--or);margin:1rem 0 2rem}
+
+/* ── HEADER ─────────────────────────────────────────── */
+header{
+  text-align:center;
+  padding:4rem 1.5rem 3rem;
+  background:var(--noir2);
+  border-bottom:1px solid #2a2010;
+  position:relative;overflow:hidden;
+}
+header::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 50% at 50% 100%,rgba(196,144,48,.08),transparent);
+  pointer-events:none;
+}
+.logo-eyebrow{
+  font-family:'Lato',sans-serif;
+  font-size:.65rem;letter-spacing:.55em;text-transform:uppercase;
+  color:var(--or3);margin-bottom:1.2rem;
+}
+header h1{
+  font-family:'Playfair Display',serif;
+  font-weight:400;font-size:clamp(3rem,8vw,5.2rem);
+  letter-spacing:-.01em;color:var(--creme);line-height:.95;
+}
+header h1 em{font-style:italic;color:var(--or)}
+.header-sub{
+  font-family:'Crimson Text',serif;
+  font-style:italic;font-size:1.15rem;
+  color:var(--creme3);margin-top:1.1rem;letter-spacing:.02em;
+}
+.header-since{
+  display:inline-flex;align-items:center;gap:.7rem;
+  margin-top:1.4rem;
+  font-family:'Lato',sans-serif;
+  font-size:.62rem;letter-spacing:.4em;text-transform:uppercase;
+  color:var(--or3);
+}
+.header-since span{color:var(--or);font-size:.8rem}
+
+/* ── NAV ────────────────────────────────────────────── */
+nav{
+  background:var(--noir2);
+  border-bottom:1px solid var(--noir4);
+  position:sticky;top:0;z-index:200;
+}
+.nav-wrap{
+  max-width:1100px;margin:0 auto;
+  display:flex;align-items:center;
+  justify-content:center;position:relative;flex-wrap:wrap;
+}
+.nav-wrap > button{
+  background:none;border:none;color:var(--creme3);
+  font-family:'Lato',sans-serif;font-weight:300;
+  font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;
+  padding:1.05rem 1.4rem;cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:color .2s;white-space:nowrap;
+}
+.nav-wrap > button:hover{color:var(--creme)}
+.nav-wrap > button.active{color:var(--or2);border-bottom-color:var(--or)}
+
+/* cart btn */
+.nav-cart{
+  position:absolute;right:1rem;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;gap:.55rem;
+  background:none;
+  border:1px solid var(--or3);
+  color:var(--or2);
+  font-family:'Lato',sans-serif;font-size:.62rem;letter-spacing:.18em;
+  text-transform:uppercase;
+  padding:.55rem 1.1rem;cursor:pointer;
+  transition:background .2s,border-color .2s;
+}
+.nav-cart:hover{background:var(--noir4);border-color:var(--or)}
+.nav-cart svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.5;flex-shrink:0}
+.cart-badge{
+  background:var(--or);color:var(--noir);
+  border-radius:50%;width:17px;height:17px;
+  font-size:.58rem;font-weight:700;
+  display:none;align-items:center;justify-content:center;
+  transition:transform .15s;
+}
+.cart-badge.vis{display:flex}
+
+/* ── CART PANEL ─────────────────────────────────────── */
+#cart-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;backdrop-filter:blur(2px)}
+#cart-overlay.open{display:block}
+#cart-panel{
+  position:fixed;right:0;top:0;bottom:0;width:360px;max-width:95vw;
+  background:var(--noir2);border-left:1px solid var(--noir4);
+  z-index:301;display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .28s ease;
+}
+#cart-panel.open{transform:translateX(0)}
+.cp-head{
+  padding:1.5rem 1.5rem 1.2rem;
+  border-bottom:1px solid var(--noir4);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.cp-head h3{
+  font-family:'Playfair Display',serif;font-weight:400;
+  font-size:1.3rem;color:var(--creme);
+}
+.cp-close{
+  background:none;border:1px solid var(--noir5);
+  color:var(--creme3);width:30px;height:30px;
+  cursor:pointer;font-size:1rem;display:flex;
+  align-items:center;justify-content:center;
+  transition:border-color .15s,color .15s;
+}
+.cp-close:hover{border-color:var(--or3);color:var(--creme)}
+#cp-items{flex:1;overflow-y:auto;padding:1rem 1.2rem}
+.cp-vide{
+  text-align:center;padding:3rem 1rem;
+  color:var(--creme4);font-style:italic;font-size:1rem;
+}
+.cp-ligne{
+  display:flex;align-items:center;gap:.7rem;
+  padding:.75rem 0;border-bottom:1px solid var(--noir4);
+}
+.cp-nom{flex:1;font-size:.85rem;color:var(--creme2);line-height:1.3}
+.cp-ctrl{display:flex;align-items:center;gap:.3rem}
+.qty-b{
+  background:var(--noir4);border:none;color:var(--creme3);
+  width:22px;height:22px;cursor:pointer;font-size:.95rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s;
+}
+.qty-b:hover{background:var(--noir5);color:var(--creme)}
+.qty-v{font-size:.8rem;color:var(--creme);min-width:18px;text-align:center}
+.cp-prix{font-size:.85rem;color:var(--or2);min-width:56px;text-align:right;font-family:'Playfair Display',serif}
+.cp-foot{padding:1.2rem 1.5rem;border-top:1px solid var(--or3)}
+.cp-total{
+  display:flex;justify-content:space-between;margin-bottom:1.1rem;
+  font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--creme);
+}
+.cp-total span:last-child{color:var(--or2)}
+.btn-cmd{
+  width:100%;padding:1rem 1.5rem;
+  background:transparent;
+  border:1px solid var(--or);
+  color:var(--or2);
+  font-family:'Lato',sans-serif;font-size:.65rem;letter-spacing:.28em;text-transform:uppercase;
+  cursor:pointer;transition:background .2s,color .2s;
+  display:flex;align-items:center;justify-content:center;gap:.7rem;
+}
+.btn-cmd:hover{background:var(--or);color:var(--noir)}
+
+/* ── MAIN / PAGES ───────────────────────────────────── */
+main{max-width:1060px;margin:0 auto;padding:0 1.5rem 7rem}
+.page{display:none}
+.page.active{display:block}
+
+/* ── TITRES ─────────────────────────────────────────── */
+.ph{padding:3.5rem 0 0;margin-bottom:2rem}
+.eyebrow{
+  font-family:'Lato',sans-serif;font-size:.62rem;
+  letter-spacing:.48em;text-transform:uppercase;
+  color:var(--or3);margin-bottom:.8rem;
+}
+.ph h2{
+  font-family:'Playfair Display',serif;
+  font-weight:400;font-size:clamp(2.2rem,4.5vw,3.2rem);
+  color:var(--creme);line-height:1.05;
+}
+.ph h2 em{font-style:italic;color:var(--or)}
+.chapeau{
+  font-family:'Crimson Text',serif;font-style:italic;
+  font-size:1.2rem;color:var(--creme3);
+  max-width:660px;line-height:1.85;margin-bottom:2.5rem;
+}
+
+/* ── HERO ───────────────────────────────────────────── */
+.hero-wrap{position:relative;overflow:hidden;margin:2.5rem 0 3rem}
+.hero-wrap img{
+  width:100%;height:500px;object-fit:cover;display:block;
+  filter:brightness(.58) sepia(.25);
+}
+.hero-mask{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(to top,rgba(13,11,8,.95) 0%,rgba(13,11,8,.3) 50%,transparent 100%);
+  padding:5rem 2.5rem 2.5rem;
+}
+.hero-mask blockquote{
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-size:1.5rem;font-weight:400;
+  color:var(--creme);max-width:600px;line-height:1.6;
+}
+.hero-mask cite{
+  display:block;margin-top:.9rem;
+  font-family:'Lato',sans-serif;
+  font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--or);font-style:normal;
+}
+
+/* ── STATS ──────────────────────────────────────────── */
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--noir4);
+  border:1px solid var(--noir4);margin-bottom:3rem;
+}
+.stat{
+  background:var(--noir3);padding:2rem 1.5rem;text-align:center;
+}
+.stat-nb{
+  font-family:'Playfair Display',serif;
+  font-size:3rem;font-weight:400;color:var(--or);line-height:1;
+}
+.stat-lbl{
+  font-family:'Lato',sans-serif;font-size:.62rem;
+  letter-spacing:.28em;text-transform:uppercase;
+  color:var(--creme3);margin-top:.5rem;
+}
+
+/* ── PHOTO GRILLES ──────────────────────────────────── */
+.grid-asym{
+  display:grid;grid-template-columns:2fr 1fr;
+  grid-template-rows:220px 220px;gap:3px;
+  background:var(--noir4);margin-bottom:3rem;
+}
+.grid-asym img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  filter:brightness(.72) sepia(.18);transition:filter .35s;
+}
+.grid-asym img:hover{filter:brightness(.95) sepia(.05)}
+.grid-asym .tall{grid-row:span 2}
+
+.grid-3{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:3px;background:var(--noir4);margin:2rem 0;
+}
+.grid-3 img{
+  width:100%;height:200px;object-fit:cover;display:block;
+  filter:brightness(.68) sepia(.2);transition:filter .35s;
+}
+.grid-3 img:hover{filter:brightness(.92) sepia(.05)}
+
+/* Instagram-style grid pour l'histoire */
+.ig-section{margin:2.5rem 0}
+.ig-section h3{
+  font-family:'Playfair Display',serif;font-weight:400;
+  font-size:1.5rem;color:var(--creme);
+  margin-bottom:1rem;display:flex;align-items:center;gap:.8rem;
+}
+.ig-section h3::before{
+  content:'';display:inline-block;
+  width:24px;height:1px;background:var(--or);
+}
+.ig-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:3px;background:var(--noir4);border:1px solid var(--noir4);
+  margin-bottom:2rem;
+}
+.ig-item{
+  position:relative;overflow:hidden;background:var(--noir3);
+  padding-bottom:100%;/* square */
+}
+.ig-item img{
+  position:absolute;inset:0;
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(.72) sepia(.18);transition:filter .35s;
+}
+.ig-item:hover img{filter:brightness(.95) sepia(.05)}
+.ig-item .ig-cap{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(to top,rgba(13,11,8,.9),transparent);
+  padding:1.2rem .8rem .6rem;
+  font-size:.78rem;color:var(--creme2);font-style:italic;
+  opacity:0;transition:opacity .25s;
+}
+.ig-item:hover .ig-cap{opacity:1}
+
+/* ── PRODUITS ───────────────────────────────────────── */
+.cat-h{
+  font-family:'Playfair Display',serif;font-weight:400;font-size:1.5rem;
+  color:var(--creme);padding-bottom:.8rem;margin-bottom:1.2rem;
+  border-bottom:1px solid var(--noir4);
+  display:flex;align-items:center;gap:.8rem;
+}
+.cat-h::before{content:'';display:inline-block;width:22px;height:1px;background:var(--or)}
+.cat-badge{
+  font-family:'Lato',sans-serif;font-size:.55rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--or3);
+  border:1px solid var(--or3);padding:.15rem .5rem;margin-left:.3rem;
+}
+.prod-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:1px;background:var(--noir4);border:1px solid var(--noir4);
+  margin-bottom:2.5rem;
+}
+.prod-card{
+  background:var(--noir3);padding:1.2rem 1rem;
+  display:flex;flex-direction:column;gap:.4rem;
+  transition:background .15s;
+}
+.prod-card:hover{background:var(--noir4)}
+.prod-nom{font-size:.93rem;color:var(--creme2);line-height:1.4;flex:1}
+.prod-detail{font-size:.75rem;color:var(--creme4);font-family:'Lato',sans-serif}
+.award-badge{
+  display:inline-block;
+  font-family:'Lato',sans-serif;font-size:.58rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--or);
+  border:1px solid var(--or3);padding:.1rem .45rem;margin-top:.2rem;
+}
+.prod-bas{
+  display:flex;align-items:center;
+  justify-content:space-between;margin-top:.5rem;
+}
+.prod-prix{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;color:var(--or2);
+}
+
+/* ── BOUTON AJOUTER AU PANIER ────────────────────────── */
+.btn-add{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:transparent;
+  border:1px solid var(--or3);
+  color:var(--creme3);
+  font-family:'Lato',sans-serif;font-size:.6rem;letter-spacing:.16em;
+  text-transform:uppercase;padding:.4rem .9rem;
+  cursor:pointer;transition:all .18s;
+  white-space:nowrap;
+}
+.btn-add svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0;transition:stroke .18s}
+.btn-add:hover{
+  background:var(--or3);color:var(--creme);border-color:var(--or);
+}
+.btn-add.added{
+  background:var(--or3);color:var(--creme);border-color:var(--or);
+}
+
+/* ── AVIS ───────────────────────────────────────────── */
+.score-bar{
+  display:flex;align-items:center;gap:2rem;
+  background:var(--noir3);border:1px solid var(--noir4);
+  border-left:2px solid var(--or);
+  padding:1.5rem 2rem;margin-bottom:2.5rem;
+}
+.score-big{
+  font-family:'Playfair Display',serif;
+  font-size:4rem;font-weight:400;color:var(--or);line-height:1;
+}
+.score-inf p{font-size:.9rem;color:var(--creme3)}
+.avis-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:1px;background:var(--noir4);border:1px solid var(--noir4);
+  margin-bottom:2rem;
+}
+.avis-card{background:var(--noir3);padding:1.8rem 1.5rem}
+.avis-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.7rem}
+.avis-nom{font-size:.88rem;color:var(--creme2)}
+.avis-date{font-size:.7rem;color:var(--creme4);font-family:'Lato',sans-serif}
+.avis-stars{color:var(--or);margin-bottom:.7rem;letter-spacing:.05em;font-size:.9rem}
+.avis-txt{font-style:italic;font-size:.97rem;color:var(--creme3);line-height:1.7}
+.avis-src{margin-top:.9rem;font-family:'Lato',sans-serif;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--creme4)}
+
+/* ── TIMELINE ───────────────────────────────────────── */
+.tl{position:relative;padding-left:2.5rem}
+.tl::before{
+  content:'';position:absolute;left:0;top:8px;bottom:0;
+  width:1px;background:linear-gradient(to bottom,var(--or),transparent);
+}
+.tl-item{position:relative;margin-bottom:3.5rem}
+.tl-item::before{
+  content:'';position:absolute;left:-2.9rem;top:7px;
+  width:9px;height:9px;background:var(--or);border-radius:50%;
+}
+.tl-date{font-family:'Lato',sans-serif;font-size:.62rem;letter-spacing:.32em;color:var(--or);text-transform:uppercase;margin-bottom:.3rem}
+.tl-h{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:400;color:var(--creme);margin-bottom:.5rem}
+.tl-p{font-size:.97rem;color:var(--creme3);max-width:620px;line-height:1.85}
+
+/* ── DISTILLERIE ────────────────────────────────────── */
+.dist-2col{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:3rem;align-items:start;margin-bottom:3rem;
+}
+.dist-p{font-size:.97rem;color:var(--creme3);margin-bottom:1.1rem;line-height:1.85}
+.dist-box{
+  background:var(--noir3);border:1px solid var(--noir4);
+  border-left:2px solid var(--or);padding:1.8rem 1.6rem;
+}
+.dist-box h4{
+  font-family:'Lato',sans-serif;font-size:.65rem;
+  letter-spacing:.28em;text-transform:uppercase;
+  color:var(--or);margin-bottom:1.2rem;
+}
+.dist-box ul{list-style:none}
+.dist-box li{
+  padding:.6rem 0;font-size:.95rem;color:var(--creme3);
+  border-bottom:1px solid var(--noir4);
+  display:flex;align-items:center;justify-content:space-between;gap:.7rem;
+}
+.dist-box li:last-child{border-bottom:none}
+.dist-box li::before{content:'◆';color:var(--or);font-size:.4rem;flex-shrink:0}
+.medal{
+  font-family:'Lato',sans-serif;font-size:.55rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--or);
+  border:1px solid var(--or3);padding:.1rem .4rem;flex-shrink:0;
+}
+
+/* ── LIVRAISON ──────────────────────────────────────── */
+.livr-intro{
+  background:var(--noir3);border:1px solid var(--noir4);
+  border-left:2px solid var(--or);padding:1.8rem 2rem;
+  margin-bottom:3rem;font-style:italic;font-size:1.1rem;color:var(--creme3);
+}
+.zones{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--noir4);border:1px solid var(--noir4);
+  margin-bottom:3rem;
+}
+.zone{background:var(--noir3);padding:1.4rem 1.2rem;text-align:center}
+.zone-nom{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--creme);margin-bottom:.4rem}
+.zone-prix{font-size:.82rem;color:var(--or2);font-family:'Lato',sans-serif}
+.zone-det{font-size:.75rem;color:var(--creme4);margin-top:.3rem;font-family:'Lato',sans-serif}
+
+.form-h{
+  font-family:'Playfair Display',serif;font-weight:400;
+  font-size:1.7rem;color:var(--creme);margin-bottom:1.5rem;
+}
+.form-2{
+  display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;
+}
+.fgrp{display:flex;flex-direction:column;gap:.4rem}
+.fgrp.full{grid-column:span 2}
+.fgrp label{
+  font-family:'Lato',sans-serif;font-size:.62rem;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--creme4);
+}
+.fgrp input,.fgrp select,.fgrp textarea{
+  background:var(--noir3);border:1px solid var(--noir4);
+  color:var(--creme);padding:.75rem .9rem;
+  font-family:'Crimson Text',serif;font-size:.97rem;
+  outline:none;width:100%;transition:border-color .2s;
+}
+.fgrp input:focus,.fgrp select:focus,.fgrp textarea:focus{border-color:var(--or3)}
+.fgrp select option{background:var(--noir3)}
+.fgrp textarea{resize:vertical;min-height:80px}
+#recap{
+  background:var(--noir3);border:1px solid var(--noir4);
+  padding:1.5rem;margin:1.5rem 0;
+}
+#recap h4{
+  font-family:'Playfair Display',serif;font-weight:400;
+  font-size:1.1rem;color:var(--creme);margin-bottom:1rem;
+}
+.rec-ligne{
+  display:flex;justify-content:space-between;
+  padding:.4rem 0;border-bottom:1px solid var(--noir4);
+  font-size:.9rem;color:var(--creme3);
+}
+.rec-total{
+  display:flex;justify-content:space-between;padding:.9rem 0 0;
+  font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--creme);
+}
+.rec-total span:last-child{color:var(--or2)}
+.btn-valider{
+  width:100%;padding:1.1rem 1.5rem;
+  background:transparent;border:1px solid var(--or);
+  color:var(--or2);
+  font-family:'Lato',sans-serif;font-size:.65rem;letter-spacing:.28em;text-transform:uppercase;
+  cursor:pointer;transition:background .2s,color .2s;margin-top:.5rem;
+}
+.btn-valider:hover{background:var(--or);color:var(--noir)}
+#msg-ok{
+  display:none;text-align:center;
+  background:var(--noir3);border:1px solid var(--or3);
+  padding:4rem 2rem;
+}
+#msg-ok .ic{
+  font-family:'Playfair Display',serif;
+  font-size:3rem;color:var(--or);display:block;margin-bottom:1.5rem;
+}
+#msg-ok p{font-style:italic;color:var(--creme3);font-size:1.05rem}
+
+/* ── CONTACT ────────────────────────────────────────── */
+.c2{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1px;background:var(--noir4);border:1px solid var(--noir4);
+  margin-bottom:2rem;
+}
+.cbloc{background:var(--noir3);padding:2rem 1.8rem}
+.cbloc h3{
+  font-family:'Lato',sans-serif;font-size:.65rem;
+  letter-spacing:.3em;text-transform:uppercase;
+  color:var(--or);margin-bottom:1.4rem;
+  padding-bottom:.8rem;border-bottom:1px solid var(--noir4);
+}
+.cl{display:flex;gap:1rem;margin-bottom:.9rem;font-size:.93rem}
+.cl .lbl{
+  font-family:'Lato',sans-serif;
+  color:var(--creme4);font-size:.62rem;letter-spacing:.14em;
+  text-transform:uppercase;min-width:80px;padding-top:2px;flex-shrink:0;
+}
+.cl span:last-child{color:var(--creme3)}
+.htab{width:100%;border-collapse:collapse;font-size:.88rem}
+.htab td{padding:.45rem 0;border-bottom:1px solid var(--noir4);color:var(--creme3)}
+.htab tr:last-child td{border-bottom:none}
+.htab td:first-child{color:var(--creme);font-family:'Lato',sans-serif}
+.ouv{color:var(--or2)!important;font-style:italic}
+
+/* ── FOOTER ─────────────────────────────────────────── */
+footer{
+  background:var(--noir2);border-top:1px solid var(--or3);
+  text-align:center;padding:3.5rem 1rem;
+}
+.ft-logo{
+  font-family:'Playfair Display',serif;font-weight:400;
+  font-size:1.8rem;color:var(--or);letter-spacing:-.01em;margin-bottom:.4rem;
+}
+.ft-logo em{font-style:italic}
+footer p{
+  font-family:'Lato',sans-serif;font-size:.7rem;
+  letter-spacing:.12em;color:var(--creme4);margin-bottom:.2rem;
+}
+
+/* ── RESPONSIVE ─────────────────────────────────────── */
+@media(max-width:640px){
+  .stats,.zones,.form-2,.c2,.dist-2col{grid-template-columns:1fr}
+  .fgrp.full{grid-column:span 1}
+  .grid-asym{grid-template-columns:1fr;grid-template-rows:auto}
+  .grid-asym .tall{grid-row:span 1}
+  .grid-3{grid-template-columns:1fr 1fr}
+  .nav-cart{position:static;transform:none;margin:.4rem auto}
+  .nav-wrap{padding-bottom:.4rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ════════════════════════════════════════════ -->
+<header>
+  <div class="logo-eyebrow">Épicerie Fine · Traiteur · Distillerie</div>
+  <h1>Le Fils<br>du <em>Pôvre</em></h1>
+  <p class="header-sub">Nicolas &amp; Sophie Cherrier · Cabourg, Normandie</p>
+  <div class="header-since">
+    <span>✦</span> Fondée en 1968 <span>✦</span> Transmise de père en fils <span>✦</span>
+  </div>
+</header>
+
+<!-- ══ NAV ═══════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-wrap">
+    <button class="active" onclick="go('accueil',this)">Accueil</button>
+    <button onclick="go('produits',this)">Nos Produits</button>
+    <button onclick="go('distillerie',this)">Distillerie Balbec</button>
+    <button onclick="go('histoire',this)">Histoire</button>
+    <button onclick="go('avis',this)">Avis</button>
+    <button onclick="go('livraison',this)">Livraison</button>
+    <button onclick="go('contact',this)">Contact</button>
+    <button class="nav-cart" onclick="toggleCart()">
+      <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Panier
+      <span class="cart-badge" id="cbadge">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ══ CART PANEL ════════════════════════════════════════ -->
+<div id="cart-overlay" onclick="closeCart()"></div>
+<div id="cart-panel">
+  <div class="cp-head">
+    <h3>Votre panier</h3>
+    <button class="cp-close" onclick="closeCart()">✕</button>
+  </div>
+  <div id="cp-items"><p class="cp-vide">Votre panier est vide.</p></div>
+  <div class="cp-foot" id="cp-foot" style="display:none">
+    <div class="cp-total"><span>Total</span><span id="cp-total-val">0,00 €</span></div>
+    <button class="btn-cmd" onclick="goLivraison()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      Commander · Livraison à domicile
+    </button>
+  </div>
+</div>
+
+<!-- ══ PAGES ══════════════════════════════════════════════ -->
+<main>
+
+<!-- ▓ ACCUEIL ▓ -->
+<section id="accueil" class="page active">
+
+  <div class="hero-wrap">
+    <img src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/b7f/jean-luc-petitrenaud-en-visite-au-fils-du-povre-800x520.webp" alt="Nicolas au Fils du Pôvre"/>
+    <div class="hero-mask">
+      <blockquote>« L'épicerie fine mythique de Cabourg — entre héritage normand et passion du terroir. »</blockquote>
+      <cite>Nicolas Cherrier · 31 bis, avenue de la Mer, Cabourg</cite>
+    </div>
+  </div>
+
+  <div class="ph">
+    <div class="eyebrow">La maison</div>
+    <h2>Une famille,<br><em>une adresse</em>, depuis 1968</h2>
+  </div>
+  <div class="ligne-or"></div>
+  <p class="chapeau">Dany a tout commencé. Son fils Nicolas, aux côtés de Sophie, perpétue aujourd'hui cette épicerie fine où chaque produit est choisi avec passion, chaque conseil donné avec sincérité — et où l'on distille désormais ses propres liqueurs à la Distillerie Balbec.</p>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-nb">1968</div>
+      <div class="stat-lbl">Fondation</div>
+    </div>
+    <div class="stat">
+      <div class="stat-nb">4.6<span style="font-size:1.3rem">/5</span></div>
+      <div class="stat-lbl">Note clients</div>
+    </div>
+    <div class="stat">
+      <div class="stat-nb">3<sup style="font-size:1.3rem">e</sup></div>
+      <div class="stat-lbl">Génération</div>
+    </div>
+  </div>
+
+  <div class="grid-asym">
+    <img class="tall" src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/98c/plateau-de-charcuterie-2-380x250.webp" alt="Plateau de charcuterie"/>
+    <img src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/22d/epicerie-fine-2-380x250.webp" alt="La boutique"/>
+    <img src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/946/plats-prepares-3-380x250.webp" alt="Plats préparés"/>
+  </div>
+
+  <div class="divider">Nos engagements</div>
+  <div class="stats" style="margin-bottom:0">
+    <div class="stat">
+      <div class="stat-lbl" style="font-size:.82rem;line-height:1.7;color:var(--creme3)">Produits sourcés auprès de <strong style="color:var(--creme)">petits producteurs</strong> normands et français, AOP · IGP · AOC</div>
+    </div>
+    <div class="stat">
+      <div class="stat-lbl" style="font-size:.82rem;line-height:1.7;color:var(--creme3)">Conseil personnalisé par <strong style="color:var(--creme)">Nicolas &amp; Sophie</strong> à chaque visite, dégustation possible</div>
+    </div>
+    <div class="stat">
+      <div class="stat-lbl" style="font-size:.82rem;line-height:1.7;color:var(--creme3)">Distillerie <strong style="color:var(--creme)">Balbec</strong> — liqueurs maison, médaillées World Liqueur Awards 2026</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ▓ PRODUITS ▓ -->
+<section id="produits" class="page">
+  <div class="ph">
+    <div class="eyebrow">La boutique</div>
+    <h2>Nos <em>Produits</em></h2>
+  </div>
+  <div class="ligne-or"></div>
+  <p class="chapeau">Une sélection renouvelée au fil des saisons et des coups de cœur de Nicolas — certifiée AOP, IGP ou AOC pour l'essentiel, sourcée chez des producteurs que nous connaissons personnellement.</p>
+  <img src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/fcc/poulet-fermier-2-380x250.webp" style="width:100%;height:260px;object-fit:cover;display:block;filter:brightness(.68) sepia(.2);margin-bottom:2.5rem" alt="Rôtisserie"/>
+  <div id="cat-produits"></div>
+</section>
+
+<!-- ▓ DISTILLERIE ▓ -->
+<section id="distillerie" class="page">
+  <div class="ph">
+    <div class="eyebrow">Artisanat · Moult-Chicheboville</div>
+    <h2>Distillerie <em>Balbec</em></h2>
+  </div>
+  <div class="ligne-or"></div>
+  <p class="chapeau">L'aventure que Nicolas n'avait pas prévue — distiller lui-même les saveurs oubliées de sa Normandie natale. Et en 2026, le monde a reconnu son travail.</p>
+
+  <div class="stats" style="margin-bottom:3rem">
+    <div class="stat">
+      <div class="stat-nb" style="font-size:1.5rem;color:var(--or2)">🥉 Bronze</div>
+      <div class="stat-lbl">World Liqueur Awards 2026</div>
+    </div>
+    <div class="stat">
+      <div class="stat-nb">7</div>
+      <div class="stat-lbl">Créations artisanales</div>
+    </div>
+    <div class="stat">
+      <div class="stat-nb" style="font-size:1.5rem">Moult</div>
+      <div class="stat-lbl">Calvados, Normandie</div>
+    </div>
+  </div>
+
+  <div class="dist-2col">
+    <div>
+      <p class="dist-p">Au cœur du bocage normand, Nicolas distille et assemble des liqueurs et spiritueux qui racontent l'histoire d'un terroir. Plantes sauvages de la côte, herbes des haies bocagères, fruits du pays — chaque création naît d'une patience de plusieurs mois.</p>
+      <p class="dist-p">En 2026, le <strong style="color:var(--creme)">Mentello</strong> — liqueur de menthe normande — a reçu la médaille de Bronze aux <strong style="color:var(--creme)">World Liqueur Awards</strong>, consacrant l'excellence d'une démarche artisanale exigeante.</p>
+      <p class="dist-p">La gamme compte aussi <strong style="color:var(--creme)">Le Pastis des Normands</strong>, une réinterprétation audacieuse du pastis avec des herbes du terroir normand, et plusieurs liqueurs de saison produites en quantités très limitées.</p>
+      <p class="dist-p">Chaque bouteille est numérotée à la main. Nicolas propose des dégustations sur place en boutique — n'hésitez pas à sonner.</p>
+    </div>
+    <div class="dist-box">
+      <h4>Nos créations</h4>
+      <ul>
+        <li><span>Mentello — liqueur de menthe</span><span class="medal">Bronze WLA 2026</span></li>
+        <li><span>Le Pastis des Normands</span></li>
+        <li><span>Liqueur de calvados &amp; sureau</span></li>
+        <li><span>Liqueur de noisetier des haies</span></li>
+        <li><span>Eau-de-vie de cidre de pays</span></li>
+        <li><span>Amère de Balbec — digestif</span></li>
+        <li><span>Liqueur de pommier AOP</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <img src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/22d/epicerie-fine-2-380x250.webp" alt="La boutique"/>
+    <img src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/b7f/jean-luc-petitrenaud-en-visite-au-fils-du-povre-800x520.webp" alt="Nicolas"/>
+    <img src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/946/plats-prepares-3-380x250.webp" alt="Créations"/>
+  </div>
+</section>
+
+<!-- ▓ HISTOIRE ▓ -->
+<section id="histoire" class="page">
+  <div class="ph">
+    <div class="eyebrow">Depuis 1968</div>
+    <h2>Notre <em>Histoire</em></h2>
+  </div>
+  <div class="ligne-or"></div>
+  <p class="chapeau">L'histoire du Fils du Pôvre est avant tout une histoire de famille — une transmission, de génération en génération, d'un même amour du produit juste et de la relation humaine.</p>
+
+  <!-- Photos Instagram intégrées comme galerie narrative -->
+  <div class="ig-section">
+    <h3>La boutique, vue de l'intérieur</h3>
+    <div class="ig-grid">
+      <div class="ig-item">
+        <img src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/22d/epicerie-fine-2-380x250.webp" alt="Intérieur de la boutique"/>
+        <div class="ig-cap">L'épicerie fine — un voyage sensoriel</div>
+      </div>
+      <div class="ig-item">
+        <img src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/98c/plateau-de-charcuterie-2-380x250.webp" alt="Charcuterie"/>
+        <div class="ig-cap">Charcuteries d'exception, tranchées à la main</div>
+      </div>
+      <div class="ig-item">
+        <img src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/fcc/poulet-fermier-2-380x250.webp" alt="Rôtisserie"/>
+        <div class="ig-cap">La rôtisserie — une institution estivale</div>
+      </div>
+      <div class="ig-item">
+        <img src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/946/plats-prepares-3-380x250.webp" alt="Plats préparés"/>
+        <div class="ig-cap">Créations culinaires maison</div>
+      </div>
+      <div class="ig-item">
+        <img src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/b7f/jean-luc-petitrenaud-en-visite-au-fils-du-povre-800x520.webp" alt="Nicolas"/>
+        <div class="ig-cap">Nicolas — le conseil, toujours juste</div>
+      </div>
+      <div class="ig-item" style="background:var(--noir3);display:flex;align-items:center;justify-content:center;padding-bottom:0;height:0;padding-bottom:100%">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center">
+          <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:1.1rem;color:var(--or);margin-bottom:.5rem">@lefilsdupovre</div>
+          <div style="font-family:'Lato',sans-serif;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--creme4)">140 publications · Instagram</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">La chronologie</div>
+
+  <div class="tl">
+    <div class="tl-item">
+      <div class="tl-date">1968 — La naissance</div>
+      <div class="tl-h">Dany ouvre sa boutique</div>
+      <p class="tl-p">Avenue de la Mer, à Cabourg, Dany crée son épicerie fine et charcuterie. Rapidement surnommé « le Pôvre Dany » par ses clients, il devient une figure incontournable de la vie locale. Sa boutique, l'unique dans la ville pour la qualité de sa sélection, attire autant les Cabourgais que les estivants.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">Années 1980 — L'essor</div>
+      <div class="tl-h">Les fromages normands entrent en scène</div>
+      <p class="tl-p">La boutique s'enrichit d'un rayon fromages affinés en partenariat direct avec des producteurs locaux. Camembert AOP au lait cru, Livarot, Pont-l'Évêque, Neufchâtel — les grands noms normands sont là, soigneusement choisis à la ferme par Dany lui-même.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">Années 2000 — La transmission</div>
+      <div class="tl-h">Nicolas &amp; Sophie reprennent le flambeau</div>
+      <p class="tl-p">Dignes successeurs de Dany, Nicolas et Sophie insufflent une nouvelle énergie tout en restant profondément fidèles à l'esprit de la maison. La cave s'étend au vin du monde entier, la rôtisserie au feu de bois devient un rituel des week-ends d'été, et les épices rares font leur apparition dans les rayons.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">Ces dernières années — L'aventure</div>
+      <div class="tl-h">Naissance de la Distillerie Balbec</div>
+      <p class="tl-p">Nicolas franchit un nouveau cap en créant sa propre distillerie à Moult-Chicheboville. Liqueurs et spiritueux artisanaux nés du terroir normand — le Mentello, le Pastis des Normands, les élixirs d'herbes — une démarche reconnue en 2026 par une médaille de Bronze aux World Liqueur Awards.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">2026 — La reconnaissance</div>
+      <div class="tl-h">World Liqueur Awards · Médaille de Bronze</div>
+      <p class="tl-p">Le Mentello, la liqueur de menthe normande de la Distillerie Balbec, est récompensé par une médaille de Bronze aux World Liqueur Awards 2026 — consacrant l'excellence d'une démarche artisanale née avenue de la Mer, à Cabourg.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ▓ AVIS ▓ -->
+<section id="avis" class="page">
+  <div class="ph">
+    <div class="eyebrow">Ce qu'ils en disent</div>
+    <h2>Avis <em>Clients</em></h2>
+  </div>
+  <div class="ligne-or"></div>
+
+  <div class="score-bar">
+    <div class="score-big">4.6</div>
+    <div class="score-inf">
+      <p style="color:var(--or);font-size:1.1rem;margin-bottom:.4rem">★★★★★</p>
+      <p>Plus de 180 avis vérifiés</p>
+      <p style="font-family:'Lato',sans-serif;font-size:.72rem;letter-spacing:.1em;margin-top:.3rem">Google · Tripadvisor · epicerie.tel · Avis de Gourmets</p>
+    </div>
+  </div>
+
+  <div class="avis-grid">
+    <div class="avis-card">
+      <div class="avis-top"><span class="avis-nom">Papy_.i.</span><span class="avis-date">Août 2025</span></div>
+      <div class="avis-stars">★★★★★</div>
+      <p class="avis-txt">« Déjà plus de 30 ans que je connais cette adresse… JAMAIS je n'ai été déçu ! L'accueil est toujours au rendez-vous, les produits d'une qualité irréprochable. Un incontournable à chaque séjour à Cabourg. »</p>
+      <p class="avis-src">epicerie.tel</p>
+    </div>
+    <div class="avis-card">
+      <div class="avis-top"><span class="avis-nom">Nathalie.e.</span><span class="avis-date">Août 2025</span></div>
+      <div class="avis-stars">★★★★★</div>
+      <p class="avis-txt">« Voici près de dix ans qu'à chaque séjour à Cabourg, notre première visite est pour Le Fils du Pôvre. Les produits sont d'une qualité rare, les conseils de Nicolas toujours justes. »</p>
+      <p class="avis-src">epicerie.tel</p>
+    </div>
+    <div class="avis-card">
+      <div class="avis-top"><span class="avis-nom">Alexis D.</span><span class="avis-date">Juillet 2025</span></div>
+      <div class="avis-stars">★★★★★</div>
+      <p class="avis-txt">« Un incontournable de Cabourg. Les produits sont de grande qualité et la sélection de vins est remarquable. Nicolas connaît parfaitement sa cave, ses conseils sont toujours pertinents. »</p>
+      <p class="avis-src">epicerie.tel</p>
+    </div>
+    <div class="avis-card">
+      <div class="avis-top"><span class="avis-nom">Boran.a.</span><span class="avis-date">Août 2025</span></div>
+      <div class="avis-stars">★★★★★</div>
+      <p class="avis-txt">« À chaque passage à Cabourg, la sélection de fromages est impressionnante — des camemberts au lait cru comme on n'en trouve plus. On sent que tout est choisi avec passion. »</p>
+      <p class="avis-src">epicerie.tel</p>
+    </div>
+    <div class="avis-card">
+      <div class="avis-top"><span class="avis-nom">Shabadabada2014</span><span class="avis-date">Octobre 2025</span></div>
+      <div class="avis-stars">★★★★★</div>
+      <p class="avis-txt">« Le patron maîtrise parfaitement son sujet. Nous avons eu droit à une dégustation de calvados et de ses liqueurs maison — le sureau et la menthe sont absolument remarquables. »</p>
+      <p class="avis-src">Tripadvisor</p>
+    </div>
+    <div class="avis-card">
+      <div class="avis-top"><span class="avis-nom">Audrey G.</span><span class="avis-date">Il y a 6 ans</span></div>
+      <div class="avis-stars">★★★★★</div>
+      <p class="avis-txt">« Le meilleur poulet rôti jamais mangé. Tout dans cette boutique est excellent — les produits, l'accueil, les conseils. On ne repart jamais les mains vides. »</p>
+      <p class="avis-src">Avis de Gourmets</p>
+    </div>
+    <div class="avis-card">
+      <div class="avis-top"><span class="avis-nom">Mélissa.r.</span><span class="avis-date">Août 2025</span></div>
+      <div class="avis-stars">★★★★★</div>
+      <p class="avis-txt">« Plein de choix et la jeune serveuse adorable, très gentille et de bon conseil. Un vrai plaisir de pousser la porte de cette boutique à chaque vacances en Normandie. »</p>
+      <p class="avis-src">epicerie.tel</p>
+    </div>
+    <div class="avis-card">
+      <div class="avis-top"><span class="avis-nom">Yann.e.</span><span class="avis-date">Septembre 2025</span></div>
+      <div class="avis-stars">★★★★★</div>
+      <p class="avis-txt">« Le magasin était fermé, j'ai demandé un panini et ils me l'ont quand même préparé avec le sourire. Ce genre de service, ça ne s'improvise pas. »</p>
+      <p class="avis-src">epicerie.tel</p>
+    </div>
+    <div class="avis-card">
+      <div class="avis-top"><span class="avis-nom">orl-syd-par</span><span class="avis-date">Août 2025</span></div>
+      <div class="avis-stars">★★★★★</div>
+      <p class="avis-txt">« Accueil chaleureux, service très professionnel. Le choix est impressionnant : cidres, poirés, champagnes et une gamme de spiritueux maison qui mérite vraiment le détour. »</p>
+      <p class="avis-src">Tripadvisor</p>
+    </div>
+    <div class="avis-card">
+      <div class="avis-top"><span class="avis-nom">Mariejo.i.</span><span class="avis-date">Juillet 2025</span></div>
+      <div class="avis-stars">★★★★★</div>
+      <p class="avis-txt">« Bon accueil et bons produits. L'andouille de Vire est excellente et la charcuterie en général est de toute première qualité. On sent que chaque produit est soigneusement sélectionné. »</p>
+      <p class="avis-src">epicerie.tel</p>
+    </div>
+  </div>
+</section>
+
+<!-- ▓ LIVRAISON ▓ -->
+<section id="livraison" class="page">
+  <div class="ph">
+    <div class="eyebrow">Commander en ligne</div>
+    <h2>Livraison <em>à domicile</em></h2>
+  </div>
+  <div class="ligne-or"></div>
+
+  <div class="livr-intro">
+    « Nous préparons votre commande avec le même soin qu'en boutique. Nicolas choisit personnellement chaque pièce avant l'envoi. Livraison partout en France en 24–48h via Chronofresh, sous froid contrôlé. »
+  </div>
+
+  <div class="zones">
+    <div class="zone">
+      <div class="zone-nom">Calvados &amp; Normandie</div>
+      <div class="zone-prix">Offerte dès 60 €</div>
+      <div class="zone-det">Sinon 5,90 € · Délai 24h</div>
+    </div>
+    <div class="zone">
+      <div class="zone-nom">France métropolitaine</div>
+      <div class="zone-prix">Offerte dès 90 €</div>
+      <div class="zone-det">Sinon 8,90 € · Délai 48h</div>
+    </div>
+    <div class="zone">
+      <div class="zone-nom">Click &amp; Collect</div>
+      <div class="zone-prix">Gratuit</div>
+      <div class="zone-det">Retrait boutique sous 2h</div>
+    </div>
+  </div>
+
+  <div class="divider">Tous nos produits disponibles à la commande</div>
+  <div id="cat-livraison"></div>
+
+  <div class="divider">Votre commande</div>
+  <div id="recap"><h4>Récapitulatif</h4><div id="recap-lines"><p style="color:var(--creme4);font-style:italic;font-size:.9rem">Aucun article sélectionné.</p></div></div>
+
+  <div class="form-h">Informations de livraison</div>
+  <form id="form-liv" onsubmit="valider(event)">
+    <div class="form-2">
+      <div class="fgrp"><label>Prénom</label><input type="text" required placeholder="Marie"/></div>
+      <div class="fgrp"><label>Nom</label><input type="text" required placeholder="Dupont"/></div>
+      <div class="fgrp"><label>Téléphone</label><input type="tel" required placeholder="06 12 34 56 78"/></div>
+      <div class="fgrp"><label>E-mail</label><input type="email" required placeholder="marie@exemple.fr"/></div>
+      <div class="fgrp full"><label>Adresse</label><input type="text" required placeholder="12 rue de la Paix"/></div>
+      <div class="fgrp"><label>Code postal</label><input type="text" required placeholder="14390"/></div>
+      <div class="fgrp"><label>Ville</label><input type="text" required placeholder="Cabourg"/></div>
+      <div class="fgrp full">
+        <label>Mode de livraison</label>
+        <select><option>Livraison à domicile — Chronofresh 48h</option><option>Click &amp; Collect — Retrait boutique</option></select>
+      </div>
+      <div class="fgrp full"><label>Message ou instructions</label><textarea placeholder="Sonnez deux fois, pas avant 10h…"></textarea></div>
+    </div>
+    <button type="submit" class="btn-valider">Valider ma commande</button>
+  </form>
+  <div id="msg-ok">
+    <span class="ic">✦</span>
+    <p>Merci pour votre commande !<br><br>Nicolas vous contactera sous 24h pour confirmer et organiser l'envoi.</p>
+    <p style="margin-top:1.5rem;font-family:'Lato',sans-serif;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--creme4)">31 bis avenue de la Mer · 14390 Cabourg · 02 31 91 75 51</p>
+  </div>
+</section>
+
+<!-- ▓ CONTACT ▓ -->
+<section id="contact" class="page">
+  <div class="ph">
+    <div class="eyebrow">Venir nous rendre visite</div>
+    <h2>Nous <em>Trouver</em></h2>
+  </div>
+  <div class="ligne-or"></div>
+  <p class="chapeau">La boutique vous accueille toute l'année au cœur de Cabourg. Nicolas et Sophie se feront un plaisir de vous recevoir et de vous proposer une dégustation des créations Balbec.</p>
+
+  <div class="c2">
+    <div class="cbloc">
+      <h3>Coordonnées</h3>
+      <div class="cl"><span class="lbl">Adresse</span><span>31 bis, avenue de la Mer<br>14390 Cabourg, Normandie</span></div>
+      <div class="cl"><span class="lbl">Téléphone</span><span>02 31 91 75 51</span></div>
+      <div class="cl"><span class="lbl">Instagram</span><span>@lefilsdupovre</span></div>
+      <div class="cl"><span class="lbl">Facebook</span><span>Le fils du Pôvre Cabourg</span></div>
+      <div class="cl"><span class="lbl">Distillerie</span><span>Balbec · Moult-Chicheboville (14)</span></div>
+    </div>
+    <div class="cbloc">
+      <h3>Horaires d'ouverture</h3>
+      <table class="htab">
+        <tr><td>Lundi</td><td class="ouv">9h – 14h</td></tr>
+        <tr><td>Mardi</td><td style="color:var(--creme4);font-style:italic">Fermé</td></tr>
+        <tr><td>Mercredi – Vendredi</td><td class="ouv">9h – 19h</td></tr>
+        <tr><td>Samedi</td><td class="ouv">9h – 19h</td></tr>
+        <tr><td>Dimanche</td><td class="ouv">9h – 19h</td></tr>
+      </table>
+      <p style="margin-top:1rem;font-family:'Lato',sans-serif;font-size:.75rem;color:var(--creme4);font-style:italic">Horaires étendus en saison estivale.</p>
+    </div>
+  </div>
+  <img src="https://cdn.iris-etourism.io/uploads/normandie_tourisme/sizes/b7f/jean-luc-petitrenaud-en-visite-au-fils-du-povre-800x520.webp" style="width:100%;height:280px;object-fit:cover;display:block;filter:brightness(.5) sepia(.25)" alt="La boutique"/>
+</section>
+
+</main>
+
+<!-- ══ FOOTER ════════════════════════════════════════════ -->
+<footer>
+  <div class="ft-logo">Le Fils du <em>Pôvre</em></div>
+  <p>31 bis avenue de la Mer · 14390 Cabourg · 02 31 91 75 51</p>
+  <p>Distillerie Balbec · Moult-Chicheboville, Calvados</p>
+  <p style="margin-top:1rem;opacity:.4">© Le Fils du Pôvre · Depuis 1968</p>
+</footer>
+
+<script>
+// ── CATALOGUE ──────────────────────────────────────────────
+const cats = [
+  { nom:'Charcuterie', items:[
+    {id:'c1',nom:'Jambon normand à l\'os',det:'100g — tranché à la main',prix:3.80},
+    {id:'c2',nom:'Rillettes artisanales maison',det:'Bocal 200g',prix:4.90},
+    {id:'c3',nom:'Pâté de campagne maison',det:'Tranche 200g',prix:5.20},
+    {id:'c4',nom:'Andouille de Vire',det:'La pièce',prix:12.50},
+    {id:'c5',nom:'Saucisson normand sec',det:'La pièce ~200g',prix:8.90},
+    {id:'c6',nom:'Boudin noir maison',det:'La paire',prix:6.50},
+    {id:'c7',nom:'Boudin blanc truffé',det:'La paire',prix:8.20},
+    {id:'c8',nom:'Terrine de gibier',det:'Bocal 180g',prix:7.40},
+    {id:'c9',nom:'Porchetta maison',det:'100g',prix:4.20},
+    {id:'c10',nom:'Tripes à la mode normande',det:'Barquette 250g',prix:6.80},
+  ]},
+  { nom:'Rôtisserie', items:[
+    {id:'r1',nom:'Poulet fermier rôti entier',det:'Label rouge · broche',prix:14.90},
+    {id:'r2',nom:'Poulet fermier rôti demi',det:'Label rouge',prix:8.50},
+    {id:'r3',nom:'Pintade rôtie entière',det:'La pièce',prix:18.50},
+    {id:'r4',nom:'Travers de porc laqué',det:'300g',prix:9.80},
+  ]},
+  { nom:'Fromagerie', items:[
+    {id:'f1',nom:'Camembert AOP au lait cru',det:'250g · Producteur local',prix:5.90},
+    {id:'f2',nom:'Livarot AOP',det:'450g',prix:6.50},
+    {id:'f3',nom:'Pont-l\'Évêque AOP',det:'350g',prix:5.20},
+    {id:'f4',nom:'Neufchâtel AOP cœur',det:'200g',prix:4.80},
+    {id:'f5',nom:'Brillat-Savarin affiné',det:'500g',prix:8.90},
+    {id:'f6',nom:'Beurre normand AOP cru',det:'250g',prix:3.40},
+  ]},
+  { nom:'Épicerie Fine', items:[
+    {id:'e1',nom:'Épices rares — au choix',det:'Bocal 50g',prix:4.50},
+    {id:'e2',nom:'Confiture figues & calvados',det:'220g',prix:6.90},
+    {id:'e3',nom:'Miel de Normandie',det:'250g · Apiculteur local',prix:8.50},
+    {id:'e4',nom:'Fleur de sel de Normandie',det:'120g',prix:4.20},
+    {id:'e5',nom:'Huile d\'olive première pression',det:'50cl',prix:12.90},
+    {id:'e6',nom:'Vinaigre de cidre vieilli',det:'25cl',prix:5.80},
+    {id:'e7',nom:'Salicorne de Normandie',det:'Bocal 100g',prix:5.40},
+    {id:'e8',nom:'Foie gras de canard entier',det:'180g · IGP',prix:24.90},
+    {id:'e9',nom:'Confits d\'oignons maison',det:'Bocal 200g',prix:5.90},
+    {id:'e10',nom:'Chocolat noir grand cru',det:'Tablette 100g',prix:6.20},
+    {id:'e11',nom:'Biscuits normands assortis',det:'Boîte 200g',prix:8.90},
+  ]},
+  { nom:'Bières Artisanales', badge:'Local', items:[
+    {id:'bi1',nom:'La Poivrée — Bière BIO',det:'33cl · Brasserie artisanale · Le Fils du Pôvre',prix:4.50},
+    {id:'bi2',nom:'La Poivrée — Pack 6',det:'6×33cl · Bière BIO maison',prix:24.00},
+    {id:'bi3',nom:'Bière Lala artisanale',det:'33cl · Sélection boutique',prix:3.90},
+  ]},
+  { nom:'Cave — Cidres & Calvados', items:[
+    {id:'v1',nom:'Cidre brut AOP Normandie',det:'75cl · Pays d\'Auge',prix:6.90},
+    {id:'v2',nom:'Cidre doux fermier',det:'75cl',prix:5.80},
+    {id:'v3',nom:'Poiré artisanal',det:'75cl · Domaine de Kerne',prix:8.50},
+    {id:'v4',nom:'Calvados Pays d\'Auge AOP 10 ans',det:'70cl',prix:38.00},
+    {id:'v5',nom:'Calvados millésimé 15 ans',det:'70cl',prix:56.00},
+    {id:'v6',nom:'Jus de pomme normand pure origine',det:'75cl',prix:4.20},
+  ]},
+  { nom:'Cave — Vins & Champagnes', items:[
+    {id:'w1',nom:'Champagne sélection Nicolas',det:'75cl · Récoltant-manipulant',prix:32.00},
+    {id:'w2',nom:'Champagne rosé extra-brut',det:'75cl',prix:38.00},
+    {id:'w3',nom:'Jacquesson 745',det:'75cl · Champagne de vigneron',prix:58.00},
+    {id:'w4',nom:'Bourgogne pinot noir',det:'75cl · Vigneron indépendant',prix:18.90},
+    {id:'w5',nom:'Sancerre blanc AOP',det:'75cl',prix:22.50},
+    {id:'w6',nom:'Vin nature orange',det:'75cl · Biodynamique',prix:16.80},
+    {id:'w7',nom:'Muscat d\'Alsace vendanges tardives',det:'75cl',prix:19.90},
+  ]},
+  { nom:'Distillerie Balbec', badge:'Médaille 2026', items:[
+    {id:'b1',nom:'Mentello — Liqueur de menthe',det:'50cl · 🥉 World Liqueur Awards Bronze 2026',prix:28.00,award:true},
+    {id:'b2',nom:'Le Pastis des Normands',det:'50cl · Distillerie Balbec',prix:32.00},
+    {id:'b3',nom:'Liqueur calvados & sureau',det:'50cl · N° limité',prix:28.00},
+    {id:'b4',nom:'Liqueur de noisetier des haies',det:'50cl · N° limité',prix:26.00},
+    {id:'b5',nom:'Eau-de-vie de cidre vieilli',det:'50cl · 3 ans de barrique',prix:34.00},
+    {id:'b6',nom:'Amère de Balbec — digestif',det:'50cl · La cuvée signature',prix:29.00},
+    {id:'b7',nom:'Liqueur de pommier AOP',det:'50cl · N° limité',prix:27.00},
+  ]},
+];
+
+// ── PANIER ─────────────────────────────────────────────────
+const cart={};
+
+function add(id,nom,prix,btn){
+  cart[id]?cart[id].qty++:(cart[id]={nom,prix,qty:1});
+  if(btn)btn.classList.add('added');
+  renderCart();
+  const b=document.getElementById('cbadge');
+  b.style.transform='scale(1.5)';setTimeout(()=>b.style.transform='',200);
+}
+function chgQty(id,d){
+  if(!cart[id])return;
+  cart[id].qty+=d;
+  if(cart[id].qty<=0)delete cart[id];
+  renderCart();
+}
+function fmt(n){return n.toFixed(2).replace('.',',')+' €'}
+
+function renderCart(){
+  const items=document.getElementById('cp-items');
+  const foot=document.getElementById('cp-foot');
+  const badge=document.getElementById('cbadge');
+  const keys=Object.keys(cart);
+  const tot=keys.reduce((s,k)=>s+cart[k].prix*cart[k].qty,0);
+  const cnt=keys.reduce((s,k)=>s+cart[k].qty,0);
+  badge.textContent=cnt;
+  badge.classList.toggle('vis',cnt>0);
+  if(!keys.length){
+    items.innerHTML='<p class="cp-vide">Votre panier est vide.</p>';
+    foot.style.display='none';return;
+  }
+  foot.style.display='block';
+  document.getElementById('cp-total-val').textContent=fmt(tot);
+  items.innerHTML=keys.map(k=>`
+    <div class="cp-ligne">
+      <div class="cp-nom">${cart[k].nom}</div>
+      <div class="cp-ctrl">
+        <button class="qty-b" onclick="chgQty('${k}',-1)">−</button>
+        <span class="qty-v">${cart[k].qty}</span>
+        <button class="qty-b" onclick="chgQty('${k}',1)">+</button>
+      </div>
+      <div class="cp-prix">${fmt(cart[k].prix*cart[k].qty)}</div>
+    </div>`).join('');
+  renderRecap();
+}
+
+function renderRecap(){
+  const el=document.getElementById('recap-lines');
+  if(!el)return;
+  const keys=Object.keys(cart);
+  if(!keys.length){el.innerHTML='<p style="color:var(--creme4);font-style:italic;font-size:.9rem">Aucun article sélectionné.</p>';return;}
+  const tot=keys.reduce((s,k)=>s+cart[k].prix*cart[k].qty,0);
+  el.innerHTML=keys.map(k=>`<div class="rec-ligne"><span>${cart[k].nom} × ${cart[k].qty}</span><span style="color:var(--or2)">${fmt(cart[k].prix*cart[k].qty)}</span></div>`).join('')
+    +`<div class="rec-total"><span>Total commande</span><span>${fmt(tot)}</span></div>`;
+}
+
+function toggleCart(){
+  document.getElementById('cart-overlay').classList.toggle('open');
+  document.getElementById('cart-panel').classList.toggle('open');
+}
+function closeCart(){
+  document.getElementById('cart-overlay').classList.remove('open');
+  document.getElementById('cart-panel').classList.remove('open');
+}
+
+// ── CATALOGUE BUILDER ──────────────────────────────────────
+const addIcon=`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>`;
+
+function buildCat(targetId){
+  const el=document.getElementById(targetId);
+  if(!el||el.dataset.built)return;
+  el.dataset.built='1';
+  el.innerHTML=cats.map(c=>`
+    <div class="cat-h">${c.nom}${c.badge?` <span class="cat-badge">${c.badge}</span>`:''}</div>
+    <div class="prod-grid" style="margin-bottom:2.5rem">
+      ${c.items.map(p=>`
+        <div class="prod-card">
+          <div class="prod-nom">${p.nom}</div>
+          <div class="prod-detail">${p.det}</div>
+          ${p.award?'<div class="award-badge">🥉 World Liqueur Awards 2026</div>':''}
+          <div class="prod-bas">
+            <div class="prod-prix">${fmt(p.prix)}</div>
+            <button class="btn-add" id="btn-${p.id}" onclick="add('${p.id}','${p.nom.replace(/'/g,"\\'")}',${p.prix},this)">${addIcon} Ajouter</button>
+          </div>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// ── NAVIGATION ─────────────────────────────────────────────
+function go(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-wrap > button:not(.nav-cart)').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='produits')buildCat('cat-produits');
+  if(id==='livraison'){buildCat('cat-livraison');renderRecap();}
+}
+
+function goLivraison(){
+  closeCart();
+  const btn=document.querySelector('.nav-wrap > button:nth-child(6)');
+  go('livraison',btn);
+}
+
+// ── COMMANDE ───────────────────────────────────────────────
+function valider(e){
+  e.preventDefault();
+  if(!Object.keys(cart).length){alert('Votre panier est vide.');return;}
+  document.getElementById('form-liv').style.display='none';
+  document.getElementById('msg-ok').style.display='block';
+  document.getElementById('recap').style.display='none';
+  Object.keys(cart).forEach(k=>delete cart[k]);
+  renderCart();
+}
+
+// Init
+buildCat('cat-produits');
+</script>
+</body>
+</html>
